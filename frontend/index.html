@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ansh AI Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;600;800&family=Sniglet:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav">
+  <a class="logo" id="logo" href="#home">Ansh Pathak</a>
+  <nav class="pill">
+    <a class="on" href="#home">Home</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn talk" href="#contact">Let’s Talk</a>
+</header>
+
+<main id="home" class="hero">
+  <section>
+    <span class="badge">AI-Powered Portfolio</span>
+    <h1 id="name">Ansh Pathak</h1>
+    <h2>Build. Learn. Ship.</h2>
+    <p id="intro"></p>
+    <div class="row">
+      <a class="btn main" href="#projects">Explore My Work</a>
+      <button class="btn" id="focusChat">Chat with My AI</button>
+    </div>
+  </section>
+
+  <div class="bot">
+    <img src="assets/robot.png" alt="Robot mascot">
+    <span class="ring"></span>
+  </div>
+
+  <aside class="glass chat">
+    <header><b>AI Assistant</b><small>Online</small></header>
+    <div id="log"><p class="msg" id="greet">Hi! Ask me about projects, skills or education.</p></div>
+    <div class="chips">
+      <button>Tell me about your projects</button>
+      <button>Why should we hire you?</button>
+      <button>What are your skills?</button>
+    </div>
+    <form id="form">
+      <input id="q" placeholder="Type a message" maxlength="500" autocomplete="off">
+      <button aria-label="Send">➜</button>
+    </form>
+  </aside>
+</main>
+
+<div class="wave"></div>
+
+<section class="universe">
+  <div><span class="script">Explore</span><h3>My Universe</h3></div>
+  <a class="glass card" href="#projects"><i>📊</i><b>Projects</b><span>Things I’m building</span></a>
+  <a class="glass card" href="#skills"><i>⚡</i><b>Skills</b><span>My tech stack</span></a>
+  <a class="glass card" href="#education"><i>🎓</i><b>Education</b><span>B.Tech CSE</span></a>
+  <a class="glass card" href="#achievements"><i>🏆</i><b>Achievements</b><span>Beyond code</span></a>
+</section>
+
+<section id="projects" class="block">
+  <h3>Projects</h3>
+  <div class="grid" id="projectList"></div>
+</section>
+<section id="skills" class="block"><h3>Skills</h3><p id="skillsText"></p></section>
+<section id="about" class="block"><h3>About</h3><p id="aboutText"></p></section>
+<section id="education" class="block"><h3>Education</h3><p id="educationText"></p></section>
+<section id="achievements" class="block"><h3>Achievements</h3><p id="achievementsText"></p></section>
+<section id="contact" class="block"><h3>Contact</h3><p id="contactText"></p></section>
+
+<script src="scripts.js"></script>
+</body>
+</html>
