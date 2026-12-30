@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8001/api/chat";
+const API_URL ="/api/chat";
 const $ = (id) => document.getElementById(id);
 const log = $("log");
 const input = $("q");
