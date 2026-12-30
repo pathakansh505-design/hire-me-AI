@@ -13,14 +13,16 @@ client = Groq(api_key=api_key)
 model = "openai/gpt-oss-120b"
 
 # Same file the website content comes from
-CONTEXT_FILE = Path(__file__).resolve().parent / "context.md"
+CONTEXT_FILE = Path(__file__).resolve().parent.parent / "frontend" / "context.md"
 RESUME = CONTEXT_FILE.read_text(encoding="utf-8")
 
-def ask_llm(sys_prompt, user_prompt):
+
+def ask_llm(sys_prompt, user_prompt, history=()):
     """Send the system and user prompts to Groq and return the reply text."""
     messages = [
         {"role": "system", "content": sys_prompt},
+        *history,
         {"role": "user", "content": user_prompt},
     ]
-    response = client.chat.completions.create(model=model, messages=messages)
+    response = client.chat.completions.create(model=model, messages=messages, temperature=1)
     return response.choices[0].message.content

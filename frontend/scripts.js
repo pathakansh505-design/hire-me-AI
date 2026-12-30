@@ -1,4 +1,4 @@
-const API_URL = "/api/chat";
+const API_URL = "http://127.0.0.1:8001/api/chat";
 const $ = (id) => document.getElementById(id);
 const log = $("log");
 const input = $("q");
@@ -74,18 +74,26 @@ async function loadContent() {
 }
 
 /* ---------- Chat ---------- */
+const history = []; // cleared on page refresh
+
 async function getReply(question) {
   try {
     const res = await fetch(API_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, history: history.slice(-6) }),
     });
+    if (res.status === 429) return "Too many questions. Please wait a minute.";
     if (!res.ok) {
       console.error(res.status, await res.text());
       return "Something went wrong (error " + res.status + "). Please try again.";
     }
-    return (await res.json()).answer;
+    const { answer } = await res.json();
+    history.push(
+      { role: "user", content: question },
+      { role: "assistant", content: answer.slice(0, 1000) }
+    );
+    return answer;
   } catch (err) {
     console.error(err);
     return "I can’t reach the server right now. Please try again later.";
@@ -97,11 +105,14 @@ function add(text, mine) {
   p.className = mine ? "msg me" : "msg";
   log.appendChild(p);
   log.scrollTop = log.scrollHeight;
+  return p;
 }
 
 async function send(text) {
   add(text, true);
-  add(await getReply(text), false);
+  const bubble = add("Typing…", false);
+  bubble.textContent = await getReply(text);
+  log.scrollTop = log.scrollHeight;
 }
 
 $("form").addEventListener("submit", (e) => {

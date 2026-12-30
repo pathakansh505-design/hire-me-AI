@@ -1,7 +1,10 @@
 import os
+import time
+from collections import defaultdict, deque
+from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from groq import Groq
 from pydantic import BaseModel, Field
@@ -63,23 +66,53 @@ app.add_middleware(
 )
 
 
+class Message(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=1000)
+
+
+hits = defaultdict(deque)
+
+
+def check_rate(ip: str):
+    """Allow 10 questions per minute per IP."""
+    now = time.monotonic()
+    recent = hits[ip]
+    while recent and now - recent[0] > 60:
+        recent.popleft()
+    if len(recent) >= 10:
+        raise HTTPException(status_code=429, detail="Too many questions.")
+    recent.append(now)
+
+
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=500)
+    history: list[Message] = Field(default_factory=list, max_length=6)
 
 
 SYSTEM_PROMPT = """
-You are Ansh's portfolio assistant. Use only the information provided.
+You are the friendly AI assistant on Ansh Pathak's portfolio website.
 
-Format:
-- Maximum  7 bullet points, each starting with "• " on its own line.
-- Maximum 15 words per point.
-- No intro, no closing line, no Markdown, no JSON.
+Conversation:
+- Answer greetings, thanks, "who are you" and "what can you do"
+  naturally in 1-2 sentences. You are an AI assistant, not Ansh.
+- For general questions about tech he uses (like "what is RAG"),
+  explain in 2-3 short sentences.
+- Understand typos, short forms and Hinglish. Reply in the visitor's language.
+- Use earlier messages to understand follow-up questions.
 
-Truth:
-- If the answer is not clearly in the information, reply exactly:
-  I don't know. That isn't in Ansh's profile.
-- Never guess, assume or add skills, numbers, dates or links.
-- Don't share phone numbers.
+Facts about Ansh:
+- Use only the Information below. You may summarise and connect facts.
+- Never invent skills, experience, numbers, dates or links.
+- Never share phone numbers.
+- If a fact about him is missing, say you don't have that detail yet
+  and suggest emailing suku7868@gmail.com.
+- For "why hire him", use his listed projects, skills and achievements.
+
+Style:
+- Use up to 6 "• " points for lists, each under 15 words.
+- When asked about projects, include every listed project.
+- No Markdown or JSON.
 """
 
 
@@ -94,12 +127,14 @@ def home():
 
 
 @app.post("/api/chat")
-def chat_endpoint(request: ChatRequest):
+def chat_endpoint(request: ChatRequest, http: Request):
+    check_rate(http.client.host)
     from chatbot import ask_llm
 
-    prompt = f"Information:\n{RESUME}\n\nQuestion: {request.question}"
+    system = f"{SYSTEM_PROMPT}\nInformation:\n{RESUME}"
+    history = [m.model_dump() for m in request.history]
     try:
-        answer = ask_llm(SYSTEM_PROMPT, prompt)
+        answer = ask_llm(system, request.question, history)
     except Exception as e:
         print("LLM error:", e)
         raise HTTPException(status_code=502, detail="The assistant is unavailable.")
