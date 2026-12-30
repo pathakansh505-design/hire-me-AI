@@ -42,7 +42,7 @@ Resume:
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": "Extract the resume details in JSON format."},
         ],
-        temperature=0,
+        temperature=1,
     )
     result = response.choices[0].message.content
     if not result:
@@ -125,21 +125,30 @@ def health():
 def home():
     return {"message": "the app is running fine"}
 
-
 @app.post("/api/chat")
 def chat_endpoint(request: ChatRequest, http: Request):
     check_rate(http.client.host)
-    from chatbot import ask_llm
 
-    system = f"{SYSTEM_PROMPT}\nInformation:\n{RESUME}"
-    history = [m.model_dump() for m in request.history]
     try:
-        answer = ask_llm(system, request.question, history)
-    except Exception as e:
-        print("LLM error:", e)
-        raise HTTPException(status_code=502, detail="The assistant is unavailable.")
+        from chatbot import ask_llm
 
-    return {"answer": answer, "sources": ["ansh_resume"]}
+        system = f"{SYSTEM_PROMPT}\nInformation:\n{RESUME}"
+
+        history = [m.model_dump() for m in request.history]
+
+        answer = ask_llm(system, request.question, history)
+
+        return {
+            "answer": answer,
+            "sources": ["ansh_resume"]
+        }
+
+    except Exception as e:
+        print("LLM error:", repr(e))
+        raise HTTPException(
+            status_code=502,
+            detail=str(e)
+        )
 
 
 # Imported at the bottom to avoid a possible circular import with chatbot.py
